@@ -14,6 +14,7 @@ Go through each step; stop and fix anything that fails. Do not lower coverage th
 4. `doc/diagrams/architecture.drawio` and `ARCHITECTURE.md` reflect any new module or data flow.
 5. Any lesson learned (a wrong assumption, a surprising API value, a tooling trap) is added to
    "Mistakes to Avoid" in `AGENTS.md` as one line.
-6. Move the file from `plans/active/` to `plans/archive/` and tick it in `plans/ROADMAP.md`.
-7. Commit on `dev` with a message starting `M<n>:`, push, give the user a short summary and the
-   manual-check command, then stop.
+6. Run `/code-review` on the branch and fix what it finds (it has caught real races before).
+7. Move the file from `plans/active/` to `plans/archive/` and tick it in `plans/ROADMAP.md`.
+8. Commit on `dev` with a message starting `M<n>:`, push, open or update the `dev` → `main` pull
+   request, give the user a short summary and the manual-check command, then stop. The user merges.
