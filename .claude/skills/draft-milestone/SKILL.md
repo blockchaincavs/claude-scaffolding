@@ -14,6 +14,7 @@ description: Draft the next milestone plan in plans/active/ from plans/ROADMAP.m
    goal, files/modules to add, rules, **edge cases up front** (each will need a test),
    the manual check (`npm run -s demo:<name>` or a page in the running app), and out-of-scope items.
 5. Keep it short and concrete. Record decisions the user made in the file.
-6. Commit on `dev` and push. Ask the user to approve the plan.
+6. Commit on `dev`, push, and open or update the `dev` → `main` pull request. Ask the user to
+   approve the plan.
 7. Once approved, tell the user to **start a new session** and say "execute the active milestone".
    Never execute a plan in the session that drafted it (fresh context = fewer tokens, fewer mix-ups).

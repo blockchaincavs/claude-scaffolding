@@ -21,8 +21,10 @@ gives the reviewer (you) one place to spot what's missing.
 
 ## 4. Tests run automatically after every turn (Stop hook)
 
-`.claude/hooks/run-tests.sh` runs the suite when Claude says it's done. Passing is silent; failing
-prints the last 30 lines and exits 2, so Claude keeps working. The `stop_hook_active` check
+`.claude/hooks/run-tests.sh` runs tests, lint and typecheck when Claude says it's done. Passing is
+silent; each failing check prints its last 20 lines (full log in `logs/<check>.log`) and the hook exits
+2, so Claude keeps working. Running all three catches a type or lint error in the turn that caused it,
+not at the end of the milestone. The `stop_hook_active` check
 prevents loops. It skips when `node_modules` is missing so a fresh clone isn't blocked.
 
 ## 5. Let tools enforce the architecture
@@ -45,7 +47,8 @@ stop repeat API calls.
 ## 8. Permissions: allow the routine, deny the secrets
 
 `.claude/settings.json` pre-allows test/lint/typecheck/git-read commands (fewer prompts) and denies
-reading `.env`. Personal additions go in `.claude/settings.local.json` (gitignored).
+reading `.env` and common pushes to `main`. Deny rules match command text, so `git push` written
+another way gets past them: the GitHub ruleset on `main` (see README) is the real lock. Personal additions go in `.claude/settings.local.json` (gitignored).
 
 ## 9. Ask, don't leave to-do lists
 
@@ -71,3 +74,35 @@ proxy-injected keys (set the env var to a dummy like `proxy-injected`).
 
 `doc/diagrams/architecture.drawio` is updated whenever a module or data flow is added, as part of
 the Definition of Done.
+
+## 14. One pull request from `dev`, the user merges
+
+Cloud sessions start a new `claude/*` branch each time, which leaves a trail of stray branches and
+PRs. `AGENTS.md` overrides that: Claude works only on `dev` and keeps one PR open into `main`. The
+user reviews and merges, so nothing reaches `main` without a person looking at it.
+
+## 15. The same checks on GitHub
+
+`.github/workflows/checks.yml` runs tests, lint and typecheck on every PR. It covers changes the hook
+never saw (edits on github.com, another tool) and gives a green tick to look for before merging.
+
+## 16. Code checks in the hook, content checks at publish time
+
+The hook stays fast and only checks code. Data or content files are checked by the script that
+publishes them, which refuses bad content. Then the check runs exactly when it matters, and a
+half-written draft doesn't block every turn.
+
+## 17. Review before merge
+
+`finish-milestone` runs `/code-review` on the branch. On a real project it caught two uploads at once
+silently dropping an item from a shared index, which every test had missed.
+
+## 18. Pin exact versions
+
+`package.json` lists exact versions (`9.39.5`, not `^9.39.5`), so every install and every CI run use
+the same code. Upgrade on purpose, in its own commit.
+
+## 19. Tell Claude who it is working with
+
+The "The user" section in `AGENTS.md` (skill level, one question at a time with a recommendation, no
+added scope) changes how every session talks to you, for three lines of context.
