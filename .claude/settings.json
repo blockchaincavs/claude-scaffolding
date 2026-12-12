@@ -7,14 +7,18 @@
       "Bash(npm run -s typecheck)",
       "Bash(npm run lint)",
       "Bash(npm run -s lint)",
+      "Bash(npm run -s format)",
       "Bash(npm run -s demo:*)",
+      "Bash(npx jest:*)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)"
     ],
     "deny": [
-      "Read(./.env)",
-      "Read(./.env.*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Bash(* .env*)",
+      "Bash(*/.env*)",
       "Bash(git push origin main:*)",
       "Bash(git push -u origin main:*)",
       "Bash(git push origin HEAD:main:*)",
@@ -31,6 +35,18 @@
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/run-tests.sh",
             "timeout": 300
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-paid-resources.mjs",
+            "timeout": 10
           }
         ]
       }

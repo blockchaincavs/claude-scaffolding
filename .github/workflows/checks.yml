@@ -1,19 +1,33 @@
-# Runs the same checks as the Stop hook on every pull request, so you see a green tick before merging.
+# Runs the Stop hook's checks plus formatting once per push to dev. The open dev -> main PR shows that run's tick
+# on its head commit, so pull requests don't run them again. Docs-only pushes run nothing, and a newer push cancels
+# a run still going. Slow suites (browser smoke tests, builds) go in a second job with
+# `if: github.event_name == 'pull_request'` and the trigger below, so they run once when the PR is opened.
 name: checks
 on:
-  pull_request:
   push:
     branches: [dev]
+    paths-ignore: ['**/*.md', 'doc/**', 'plans/**']
+  # pull_request:
+  #   branches: [main]
+  #   types: [opened, reopened]
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   checks:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - run: npm run -s tests
       - run: npm run -s lint
       - run: npm run -s typecheck
+      - run: npm run -s format

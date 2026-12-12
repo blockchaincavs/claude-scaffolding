@@ -2,10 +2,10 @@
   "name": "my-project",
   "private": true,
   "scripts": {
-    "tests": "jest --silent --coverage --coverageReporters=text-summary",
+    "tests": "jest --silent --reporters=summary --coverage --coverageReporters=text-summary",
     "typecheck": "tsc -p .",
     "lint": "eslint . --quiet",
-    "format": "prettier --write . --log-level warn",
+    "format": "prettier --check . --log-level warn",
     "demo:example": "tsc -p scripts && node --env-file-if-exists=.env dist/scripts/scripts/demo-example.js"
   },
   "devDependencies": {
